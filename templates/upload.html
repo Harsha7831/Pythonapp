@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Image Recognition</title>
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+
+        /* Background */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(120deg, #6a11cb, #2575fc);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* 3D Floating Card */
+        .container {
+            width: 480px;
+            background: #ffffff;
+            padding: 40px 35px;
+            border-radius: 30px;
+            box-shadow:
+                0px 20px 40px rgba(0,0,0,0.25),
+                0px 8px 20px rgba(0,0,0,0.12),
+                0px 2px 4px rgba(0,0,0,0.05);
+            text-align: center;
+            transform: translateY(-10px);
+            animation: floatUp 0.8s ease-out;
+        }
+
+        @keyframes floatUp {
+            from { transform: translateY(40px); opacity: 0; }
+            to { transform: translateY(-10px); opacity: 1; }
+        }
+
+        h2 {
+            font-weight: 600;
+            margin-bottom: 25px;
+            color: #222;
+            font-size: 28px;
+        }
+
+        /* Upload Box - 3D Style */
+        .upload-box {
+            padding: 35px 20px;
+            background: #fafafa;
+            border-radius: 20px;
+            cursor: pointer;
+
+            box-shadow:
+                inset 0px -3px 6px rgba(0,0,0,0.08),
+                inset 0px 3px 6px rgba(255,255,255,0.9);
+
+            transition: 0.25s ease-in-out;
+        }
+
+        .upload-box:hover {
+            transform: scale(1.03);
+            background: #f3f0ff;
+        }
+
+        /* Bracket Style */
+        .bracket-text {
+            font-size: 18px;
+            font-weight: 500;
+            color: #333;
+            border: 2px dashed #8c44f6;
+            padding: 14px;
+            border-radius: 12px;
+            display: inline-block;
+            width: 80%;
+            background: white;
+
+            box-shadow:
+                0px 4px 10px rgba(138, 68, 246, 0.15),
+                0px 0px 4px rgba(138, 68, 246, 0.2);
+        }
+
+        /* Image Preview */
+        #imgPreview {
+            display: none;
+            width: 100%;
+            margin-top: 25px;
+            border-radius: 18px;
+
+            box-shadow:
+                0px 10px 25px rgba(0,0,0,0.25),
+                0px 5px 12px rgba(0,0,0,0.15);
+        }
+
+        /* 3D Button */
+        button {
+            margin-top: 25px;
+            width: 100%;
+            padding: 14px;
+            font-size: 18px;
+            background: linear-gradient(90deg, #7b1dff, #5b0ce5);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: 0.25s ease-in-out;
+
+            box-shadow:
+                0px 8px 18px rgba(123, 29, 255, 0.35),
+                inset 0px -2px 6px rgba(255,255,255,0.25);
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow:
+                0px 12px 22px rgba(123, 29, 255, 0.5),
+                inset 0px -2px 6px rgba(255,255,255,0.35);
+        }
+
+        /* AI Loading Screen */
+        .ai-loader {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(15, 15, 35, 0.92);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            backdrop-filter: blur(8px);
+            z-index: 99999;
+        }
+
+        .ai-circle {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            border: 7px solid rgba(255,255,255,0.2);
+            border-top-color: #9d6cff;
+            border-right-color: #b487ff;
+            animation: spin 1s linear infinite;
+            box-shadow: 0 0 20px #9d6cff;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0); }
+            to { transform: rotate(360deg); }
+        }
+
+        .pulse-text {
+            margin-top: 25px;
+            font-size: 22px;
+            color: #fff;
+            animation: pulse 1.6s infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { opacity: 0.5; }
+            to { opacity: 1; }
+        }
+
+    </style>
+</head>
+<body>
+
+<!-- AI LOADING SCREEN -->
+<div class="ai-loader" id="aiLoader">
+    <div class="ai-circle"></div>
+    <div class="pulse-text">Analyzing Image...</div>
+</div>
+
+<div class="container">
+
+    <h2>AI Image Recognition</h2>
+
+    <!-- 3D Upload Box -->
+    <label class="upload-box" onclick="document.getElementById('fileInput').click()">
+
+        <div class="bracket-text">[ Click to select an image ]</div>
+
+        <input type="file" id="fileInput" accept="image/*" style="display: none;">
+    </label>
+
+    <img id="imgPreview" alt="Preview">
+
+    <button onclick="uploadImage()">Upload & Detect</button>
+
+</div>
+
+<script>
+let selectedFile = null;
+
+document.getElementById("fileInput").addEventListener("change", function () {
+    selectedFile = this.files[0];
+    let preview = document.getElementById("imgPreview");
+    preview.src = URL.createObjectURL(selectedFile);
+    preview.style.display = "block";
+});
+
+function uploadImage() {
+    if (!selectedFile) {
+        alert("Please select an image first!");
+        return;
+    }
+
+    document.getElementById("aiLoader").style.display = "flex";
+
+    let formData = new FormData();
+    formData.append("image", selectedFile);
+
+    fetch("/detect", {
+        method: "POST",
+        body: formData
+    })
+    .then(res => res.json())
+    .then(data => {
+
+        document.getElementById("aiLoader").style.display = "none";
+
+        let pretty = JSON.stringify(data, null, 4);
+
+        let newTab = window.open("", "_blank");
+        newTab.document.write(`
+            <html>
+            <head>
+                <title>Detection Result</title>
+                <style>
+                    body { font-family:Poppins; padding:20px; background:#f4f7fb; }
+                    pre {
+                        background:white;
+                        padding:20px;
+                        border-radius:12px;
+                        font-size:16px;
+                        box-shadow:0 5px 15px rgba(0,0,0,0.15);
+                    }
+                </style>
+            </head>
+            <body>
+                <h2>AI Detection Results</h2>
+                <pre>${pretty}</pre>
+            </body>
+            </html>
+        `);
+    })
+    .catch(err => {
+        document.getElementById("aiLoader").style.display = "none";
+        alert("Error: " + err);
+    });
+}
+</script>
+
+</body>
+</html>
